@@ -1,11 +1,15 @@
 
 import { Canvas } from '@react-three/fiber'
 import './App.css'
-import { OrbitControls, Stars } from '@react-three/drei'
+import {  OrbitControls, Stars } from '@react-three/drei'
 import { Earth } from './components/Earth'
 import { Lights } from './components/Lights'
 import { useGameStore } from './store/GameStore'
 import { CameraController } from './components/CameraController'
+import { CloudParticles } from './components/Clouds'
+import { Suspense, useRef } from 'react'
+import { Loading } from './components/Loading'
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 
 
@@ -13,16 +17,22 @@ import { CameraController } from './components/CameraController'
 
 function App() {
   const switchSection = useGameStore((state) => state.switchSection);
+  const orbitRef = useRef<OrbitControlsImpl>(null);
   return (
-    <div className="relative w-full h-screen">
+    <div className="relative w-full h-screen bg-black">
+     
       <Canvas camera={{ position: [0, 0, 30], fov: 75 }} className='w-full' >
-        <CameraController />
+        <Suspense fallback={<Loading />} >
         <color attach="background" args={["black"]}/>
         <Stars fade={false} depth={500}/>
-        <OrbitControls enablePan={false} enableZoom={false}/>
+        <OrbitControls ref={orbitRef} enablePan={false} enableZoom={false}/>
         <Lights intensity={0.8}/>
         <Earth />
+        <CloudParticles />
+        <CameraController />
+        </Suspense>
       </Canvas>
+   
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10">
         <button className="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-500" onClick={() => switchSection("player")}>
           Dive In
